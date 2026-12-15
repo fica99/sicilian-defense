@@ -1,17 +1,17 @@
-# Сицилианская защита за 56 секунд
+# The Sicilian Defense in 56 Seconds
 
-Откройте `dist/index.html` в браузере и нажмите «Начать урок». Интернет не нужен. Все шрифты, модели и скрипты находятся в HTML. Если WebGL 2 недоступен, включается вид сверху.
+Open [dist/index.html](dist/index.html) in a browser and select **Start Lesson**. The file includes all fonts, models, and scripts, so it works offline. If WebGL 2 is unavailable, the board switches to 2D.
 
-- Тяните доску для поворота. Масштаб меняется колесом, двумя пальцами или кнопками.
-- Нажмите на фигуру для подсказки. Просмотр остановится. Чтобы вернуться к уроку, нажмите «Продолжить».
-- Стрелки влево и вправо переключают главы. Когда выбрана 3D-доска, стрелки вращают её. В 2D можно выбрать поле с клавиатуры.
-- В главе «Варианты» переключайте Найдорфа и Дракона. В «Проверке» нажмите на ответ или поле. Без пауз ответ появится на 54-й секунде.
+- Drag the board to rotate it. Pinch, scroll, or use the zoom buttons to change the view.
+- Select a piece to pause the lesson and see what it does. Select **Resume** to keep watching.
+- Use the left and right arrow keys to change chapters. When the 3D board has focus, the arrows rotate it instead. Switch to 2D to select squares with the keyboard.
+- Compare the Najdorf and Dragon in **Variations**. In **Quiz**, choose a move or select a square. If you let the lesson play, it reveals the answer at 0:54.
 
-[Справка по дебюту и вариантам на Chess.com](https://www.chess.com/openings/Sicilian-Defense). Ходы проверяет chess.js.
+The lesson uses chess.js to validate moves. See [Chess.com’s guide to the Sicilian Defense](https://www.chess.com/openings/Sicilian-Defense) for more variations.
 
-## Сборка
+## Build and Test
 
-В папке `sicilian` с установленными Node.js и Chrome:
+Install Node.js and Google Chrome, then run these commands from the repository root:
 
 ```powershell
 npm ci
@@ -19,4 +19,8 @@ npm run build
 npm test
 ```
 
-`src/index.html`, `src/style.css`, `src/app.js` — интерфейс, время и управление. `src/lesson.js` — текст и позиции. `src/models.js`, `src/board.js` — фигуры, доска и камера. `tools/build.mjs` собирает файл. `tools/check.mjs` проверяет интерфейс, доступность, офлайн-режим и длительность показа.
+- `src/index.html`, `src/style.css`, `src/app.js`: interface, timing, and controls.
+- `src/lesson.js`: lesson text and chess positions.
+- `src/models.js`, `src/board.js`: pieces, board, and camera.
+- `tools/build.mjs`: standalone HTML build.
+- `tools/check.mjs`: interface, accessibility, offline playback, and timing checks.

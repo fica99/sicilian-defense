@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 import { AxeBuilder } from '@axe-core/playwright'
 import { duration, frame, positions } from '../src/lesson.js'
 
 assert.ok(duration<=60)
+const html=await readFile('dist/index.html','utf8')
+assert.match(html, /<html lang="en">/)
+assert.doesNotMatch(html, /\p{Script=Cyrillic}/u)
 for (const squares of positions) {
   const occupied=squares.filter(Boolean)
   assert.equal(occupied.length,new Set(occupied).size)
@@ -53,7 +57,7 @@ try {
   await page.waitForTimeout(900)
   await audit(page)
   await page.click('#tags .gold')
-  assert.match(await page.innerText('#info'),/Пешка c5/)
+  assert.match(await page.innerText('#info'),/Pawn c5/)
   await page.keyboard.press('Escape')
   await page.click('#help')
   assert.ok(await page.isVisible('dialog'))
@@ -67,20 +71,20 @@ try {
   await page.click('#play')
   await page.waitForTimeout(150)
   await page.click('#play')
-  assert.equal(await page.innerText('#caption'),'Продолжить')
+  assert.equal(await page.innerText('#caption'),'Resume')
   await page.locator('nav button').nth(4).click()
   await page.locator('#plans button').last().click()
-  assert.match(await page.innerText('#text'),/Дракон/)
+  assert.match(await page.innerText('#text'),/Dragon/)
   await page.locator('#plans button').first().click()
-  assert.match(await page.innerText('#text'),/Найдорф/)
+  assert.match(await page.innerText('#text'),/Najdorf/)
   await page.click('#next')
   await page.locator('#quiz button').last().click()
-  assert.match(await page.innerText('#text'),/Каро-Канн/)
+  assert.match(await page.innerText('#text'),/Caro-Kann/)
   await page.locator('#tags button').filter({hasText:'c5'}).click()
-  assert.match(await page.innerText('h1'),/Верно/)
+  assert.match(await page.innerText('h1'),/Correct/)
   await page.click('#view')
   await page.locator('[data-square=c5]').click()
-  assert.match(await page.innerText('#info'),/Пешка c5/)
+  assert.match(await page.innerText('#info'),/Pawn c5/)
   await page.click('#close')
   await audit(page)
   console.log('3D, 2D, controls, quiz and accessibility OK')
@@ -95,16 +99,16 @@ try {
   }
   await mobile.setViewportSize({width:390,height:844})
   await mobile.click('[data-square=c5]')
-  assert.match(await mobile.innerText('h1'),/Верно/)
+  assert.match(await mobile.innerText('h1'),/Correct/)
   console.log('Responsive layouts and WebGL fallback OK')
   await page.click('#view')
   const start=Date.now()
   await page.click('#play')
-  for (const text of ['Борьба','Открытая','Не теряйте','Два плана','Ваш ход','Ответ: c5']) {
+  for (const text of ['Fight for','Open','Don’t Lose','Two Plans','Your Move','Answer: c5']) {
     await page.locator('h1').filter({hasText:text}).waitFor({timeout:17000})
     await layout(page)
   }
-  await page.waitForFunction(()=>document.querySelector('#caption').textContent==='Ещё раз')
+  await page.waitForFunction(()=>document.querySelector('#caption').textContent==='Replay')
   const elapsed=(Date.now()-start)/1000
   assert.ok(elapsed>=55 && elapsed<60, 'Elapsed: '+elapsed)
   assert.deepEqual(errors,[])

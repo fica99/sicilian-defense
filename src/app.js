@@ -78,9 +78,9 @@ function refresh() {
   if (current===4) text=plans[variant]
   if (current===5) {
     if (solved) {
-      title=answer==='c5'?'Верно!':'Ответ: c5'
-      text=answer==='c5'?answers.c5:'После <b>e4</b> сыграйте <strong>c5</strong>. Так вы боретесь за d4 и готовите контратаку.'
-    } else if (answer) text=answers[answer] || 'Попробуйте ещё раз. Какая пешка чёрных возьмёт под контроль d4?'
+      title=answer==='c5'?'Correct!':'Answer: c5'
+      text=answer==='c5'?answers.c5:'After <b>e4</b>, play <strong>c5</strong> to control d4 and set up a counterattack.'
+    } else if (answer) text=answers[answer] || 'Try again. Which black pawn can control d4?'
   }
   if (lastStory!==title+text) {
     get('h1').innerHTML=title
@@ -104,7 +104,7 @@ function refresh() {
   }
   if (lastSecond!==Math.floor(time)) {
     lastSecond=Math.floor(time)
-    clock.textContent=time===0?'56 секунд':'0:'+String(lastSecond).padStart(2,'0')+' / 0:56'
+    clock.textContent=time===0?'56 seconds':'0:'+String(lastSecond).padStart(2,'0')+' / 0:56'
   }
   segments.forEach((button,index)=>{
     const length=(chapters[index+1]?.start ?? duration)-chapters[index].start
@@ -114,7 +114,7 @@ function refresh() {
     if (chapter===index && !button.hasAttribute('aria-current')) button.setAttribute('aria-current','step')
     if (chapter!==index && button.hasAttribute('aria-current')) button.removeAttribute('aria-current')
   })
-  const label=playing?'Пауза':time===0?'Начать урок':time===duration?'Ещё раз':'Продолжить'
+  const label=playing?'Pause':time===0?'Start Lesson':time===duration?'Replay':'Resume'
   if (caption.textContent!==label) {
     caption.textContent=label
     icon(play.firstElementChild,playing?'pause':time===duration?'reset':'play')
@@ -226,7 +226,7 @@ full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.d
 document.onfullscreenchange=()=>{
   const active=!!document.fullscreenElement
   icon(full,active?'exit':'full')
-  full.title=active?'Выйти из полноэкранного режима':'На весь экран'
+  full.title=active?'Exit fullscreen':'Enter fullscreen'
   full.setAttribute('aria-label',full.title)
 }
 get('#help').onclick=()=>{

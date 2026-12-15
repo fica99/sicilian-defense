@@ -2,27 +2,27 @@ import { Chess } from 'chess.js'
 
 export const duration = 56
 export const chapters = [
-  { start: 0, label: 'Первый ход', title: 'Сицилианская<br>защита',
-    text: 'Белые играют <b>e4</b>. Хотите контратаковать? Двиньте пешку с <strong>c7</strong> на <strong>c5</strong>.' },
-  { start: 8, label: 'Идея', title: 'Борьба<br>за центр',
-    text: 'Пешка <strong>c5</strong> бьёт по диагонали на <strong>d4</strong>. Если белые займут это поле пешкой, вы сможете её взять.' },
-  { start: 16, label: 'Размен', title: 'Открытая<br>сицилианка',
-    text: 'После хода белой пешки на <b>d4</b> возьмите её пешкой с <strong>c5</strong>. Белый конь берёт в ответ.',
-    after: 'Плюс размена: на линии <strong>c</strong> нет вашей пешки. Сюда можно поставить ладью и атаковать <b>c2</b>.' },
-  { start: 27, label: 'Риск', title: 'Не теряйте<br>время',
-    text: 'Белые опережают вас в развитии и могут быстро атаковать. Выведите коня на <strong>f6</strong> и нападите на <b>e4</b>.' },
-  { start: 35, label: 'Варианты', title: 'Два плана' },
-  { start: 49, label: 'Проверка', title: 'Ваш ход',
-    text: 'Белые начали с <b>e4</b>. Какой ответ ведёт к сицилианской защите? Выберите ход или поле на доске.' }
+  { start: 0, label: 'First Move', title: 'Sicilian<br>Defense',
+    text: 'White plays <b>e4</b>. Want to counterattack? Move your pawn from <strong>c7</strong> to <strong>c5</strong>.' },
+  { start: 8, label: 'Center', title: 'Fight for<br>the Center',
+    text: 'Your <strong>c5</strong> pawn attacks <strong>d4</strong> diagonally. If White pushes a pawn there, you can take it.' },
+  { start: 16, label: 'Trade', title: 'Open<br>Sicilian',
+    text: 'White plays <b>d4</b>. Take with your <strong>c5</strong> pawn. White’s knight takes back.',
+    after: 'Your c-pawn is gone. A rook on the <strong>c-file</strong> can now attack <b>c2</b>.' },
+  { start: 27, label: 'Risk', title: 'Don’t Lose<br>Time',
+    text: 'White has a head start and can attack quickly. Bring your knight to <strong>f6</strong> to attack <b>e4</b>.' },
+  { start: 35, label: 'Variations', title: 'Two Plans' },
+  { start: 49, label: 'Quiz', title: 'Your Move',
+    text: 'White plays <b>e4</b>. Which reply starts the Sicilian? Pick a move or tap a square.' }
 ]
 export const plans = [
-  '<strong>Найдорф.</strong> Пешка идёт на <strong>a6</strong>, берёт под контроль b5 и готовит ход b7–b5.',
-  '<strong>Дракон.</strong> Ход <strong>g6</strong> освобождает поле g7. Оттуда слон будет давить на центр по длинной диагонали.'
+  '<strong>Najdorf.</strong> Play <strong>a6</strong> to control b5 and prepare to push your b-pawn to b5.',
+  '<strong>Dragon.</strong> Play <strong>g6</strong> to make room for your bishop on g7. From there it aims at the center.'
 ]
 export const answers = {
-  e5: 'Ход e5 повторяет ход белых. Поищите пешку, которая атакует d4 сбоку.',
-  c6: 'Это защита Каро-Канн. Продвиньте ту же пешку на два поля.',
-  c5: 'Верно! Пешка c5 борется за d4. Это и есть сицилианская защита.'
+  e5: 'That mirrors White’s move. Which pawn can attack d4 from the side?',
+  c6: 'That’s the Caro-Kann Defense. Try moving the same pawn two squares instead.',
+  c5: 'Your pawn on c5 controls d4. That’s the key idea of the Sicilian Defense.'
 }
 const line = ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3']
 const chess = new Chess()
@@ -62,24 +62,24 @@ export function frame(time, plan, answer) {
   return time >= 54 || answer === 'c5' ? [2, 'opening'] : [1, 'quiz']
 }
 
-export const names = { p: 'Пешка', n: 'Конь', r: 'Ладья', b: 'Слон', k: 'Король', q: 'Ферзь' }
+export const names = { p: 'Pawn', n: 'Knight', r: 'Rook', b: 'Bishop', k: 'King', q: 'Queen' }
 const tips = {
-  p: 'Ходит вперёд, берёт по диагонали. С первого хода может пройти два поля.',
-  r: 'Ходит по прямой. После размена на d4 чёрной ладье пригодится линия c.',
-  n: 'Ходит буквой «Г» и прыгает через фигуры.',
-  b: 'Ходит по диагонали. В «Драконе» чёрный слон выходит на g7.',
-  k: 'Ходит на одно поле. Чтобы спрятать короля, подготовьте рокировку.',
-  q: 'Ходит по прямой и по диагонали. В начале партии лучше вывести коней и слонов.'
+  p: 'Moves forward and captures diagonally. On its first move, it can advance two squares.',
+  r: 'Moves along rows and columns. After the trade on d4, Black can use the c-file for a rook.',
+  n: 'Moves in an L shape: two squares in one direction, then one to the side. It can jump over pieces.',
+  b: 'Moves diagonally. In the Dragon, Black develops a bishop to g7.',
+  k: 'Moves one square in any direction. Castling can help keep the king safe.',
+  q: 'Moves along rows, columns, and diagonals. Early on, bring out knights and bishops first.'
 }
 export function info(square, index) {
   const piece = setup[positions[index].indexOf(square)]
-  if (!piece) return [square, ['d4','d5','e4','e5'].includes(square) ? 'Одно из четырёх центральных полей.' : 'Свободное поле. Выберите фигуру, чтобы узнать, как она ходит.']
+  if (!piece) return [square, ['d4','d5','e4','e5'].includes(square) ? 'One of the four central squares.' : 'Empty square. Select a piece to see how it moves.']
   const key = piece.square + square
   const special = {
-    c7c5: 'Контролирует b4 и d4. Может разменяться на белую пешку, если та пойдёт на d4.',
-    e2e4: 'Занимает центр и открывает дорогу белому слону и ферзю.',
-    g8f6: 'Нападает на e4. Белые могут защитить пешку конём с b1.',
-    g1d4: 'Вернул пешку после размена и занял центр.',
+    c7c5: 'Controls b4 and d4. If White plays d4, this pawn can capture there.',
+    e2e4: 'Takes space in the center and opens paths for White’s bishop and queen.',
+    g8f6: 'Attacks e4. White can defend the pawn by moving the b1 knight to c3.',
+    g1d4: 'Recaptured on d4 and now occupies the center.',
     g7g6: plans[1], a7a6: plans[0]
   }
   return [names[piece.type] + ' ' + square, special[key] || tips[piece.type]]
