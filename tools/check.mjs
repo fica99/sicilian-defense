@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict'
+import { pathToFileURL } from 'node:url'
+import { chromium } from 'playwright-core'
+import { AxeBuilder } from '@axe-core/playwright'
+import { duration, frame, positions } from '../src/lesson.js'
+
+assert.ok(duration<=60)
+for (const squares of positions) {
+  const occupied=squares.filter(Boolean)
+  assert.equal(occupied.length,new Set(occupied).size)
+}
+assert.deepEqual(frame(5),[2,'opening'])
+assert.deepEqual(frame(23),[7,'file'])
+assert.equal(positions[7].filter(Boolean).length,30)
+assert.ok(positions[10].includes('a6'))
+assert.ok(positions[11].includes('g6'))
+
+const browser=await chromium.launch({channel:'chrome'})
+const errors=[]
+const url=pathToFileURL('dist/index.html').href
+async function load(width, height, fallback=false) {
+  const context=await browser.newContext({viewport:{width,height}})
+  const page=await context.newPage()
+  page.on('pageerror', error=>errors.push(error.message))
+  page.on('request', request=>{
+    if (!/^(file|data|blob):/.test(request.url())) errors.push(request.url())
+  })
+  if (fallback) await page.addInitScript(()=>{
+    const context=HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext=function(type,...options) {
+      return type==='webgl2' ? null : context.call(this,type,...options)
+    }
+  })
+  await page.goto(url)
+  await page.evaluate(()=>document.fonts.ready)
+  return page
+}
+async function audit(page) {
+  const {violations}=await new AxeBuilder({page}).analyze()
+  assert.deepEqual(violations.map(item=>[item.id,item.nodes[0].failureSummary,item.nodes[0].target]),[])
+}
+async function layout(page) {
+  const bounds=await page.evaluate(()=>({
+    overflow:document.documentElement.scrollWidth-innerWidth,
+    bottom:document.querySelector('.transport').getBoundingClientRect().bottom-innerHeight,
+    right:document.querySelector('h1').getBoundingClientRect().right-innerWidth
+  }))
+  assert.ok(Math.max(...Object.values(bounds))<=1,JSON.stringify([page.viewportSize(),bounds]))
+}
+try {
+  const page=await load(1366,768)
+  assert.ok(await page.isVisible('canvas'))
+  await page.waitForTimeout(900)
+  await audit(page)
+  await page.click('#tags .gold')
+  assert.match(await page.innerText('#info'),/Пешка c5/)
+  await page.keyboard.press('Escape')
+  await page.click('#help')
+  assert.ok(await page.isVisible('dialog'))
+  await page.keyboard.press('Escape')
+  await page.click('#audio')
+  assert.equal(await page.getAttribute('#audio','aria-pressed'),'false')
+  await page.click('#plus')
+  await page.click('#flip')
+  await page.click('#reset')
+  await page.click('#next')
+  await page.click('#play')
+  await page.waitForTimeout(150)
+  await page.click('#play')
+  assert.equal(await page.innerText('#caption'),'Продолжить')
+  await page.locator('nav button').nth(4).click()
+  await page.locator('#plans button').last().click()
+  assert.match(await page.innerText('#text'),/Дракон/)
+  await page.locator('#plans button').first().click()
+  assert.match(await page.innerText('#text'),/Найдорф/)
+  await page.click('#next')
+  await page.locator('#quiz button').last().click()
+  assert.match(await page.innerText('#text'),/Каро-Канн/)
+  await page.locator('#tags button').filter({hasText:'c5'}).click()
+  assert.match(await page.innerText('h1'),/Верно/)
+  await page.click('#view')
+  await page.locator('[data-square=c5]').click()
+  assert.match(await page.innerText('#info'),/Пешка c5/)
+  await page.click('#close')
+  await audit(page)
+  console.log('3D, 2D, controls, quiz and accessibility OK')
+  const mobile=await load(390,844,true)
+  assert.ok(await mobile.isVisible('#flat'))
+  for (const [width,height] of [[320,568],[375,667],[390,844],[667,375],[844,390],[768,1024],[820,1180],[1024,768],[1280,720],[1440,900]]) {
+    await mobile.setViewportSize({width,height})
+    for (let chapter=0; chapter<6; chapter++) {
+      await mobile.locator('nav button').nth(chapter).evaluate(button=>button.click())
+      await layout(mobile)
+    }
+  }
+  await mobile.setViewportSize({width:390,height:844})
+  await mobile.click('[data-square=c5]')
+  assert.match(await mobile.innerText('h1'),/Верно/)
+  console.log('Responsive layouts and WebGL fallback OK')
+  await page.click('#view')
+  const start=Date.now()
+  await page.click('#play')
+  for (const text of ['Борьба','Открытая','Не теряйте','Два плана','Ваш ход','Ответ: c5']) {
+    await page.locator('h1').filter({hasText:text}).waitFor({timeout:17000})
+    await layout(page)
+  }
+  await page.waitForFunction(()=>document.querySelector('#caption').textContent==='Ещё раз')
+  const elapsed=(Date.now()-start)/1000
+  assert.ok(elapsed>=55 && elapsed<60, 'Elapsed: '+elapsed)
+  assert.deepEqual(errors,[])
+  console.log('Autoplay: '+elapsed+' s, no external requests or JS errors')
+} finally {
+  await browser.close()
+}
