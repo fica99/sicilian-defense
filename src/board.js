@@ -5,7 +5,7 @@ import { makePiece, point, table, studio, shadowMap } from './models.js'
 const gold = '#ffc35b', blue = '#72c8ff'
 const highlights = {
   opening:[['c5',gold],['e4',blue]], center:[['c5',gold],['d4',gold]], capture:[['c5',gold],['d4',blue]],
-  file:[['c2',blue]], attack:[['f6',gold],['e4',blue]],
+  file:[['c8',gold],['c2',blue]], attack:[['f6',gold],['e4',blue]],
   najdorf:[['a6',gold],['b5',gold]], dragon:[['g6',gold],['g7',gold]],
   quiz:[['c5',gold],['e5',gold],['c6',gold]]
 }
@@ -337,7 +337,7 @@ export function createBoard(stage, onPick) {
     hover('')
   }
   canvas.addEventListener('wheel',event=>{
-    if (event.ctrlKey) return
+    if (event.ctrlKey || document.documentElement.classList.contains('card')) return // in a post the wheel scrolls the feed
     event.preventDefault()
     manual=true
     zoom=clamp(zoom*Math.exp(-event.deltaY*.0014),.65,2.4)

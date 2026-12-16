@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const read = path => readFile(path, 'utf8')
 const packages = ['three', 'chess.js', '@fontsource/prata', '@fontsource-variable/manrope']
@@ -16,4 +16,5 @@ const html = (await read('src/index.html'))
   .replace('<!-- licenses -->', () => '<!--\n' + licenses.join('\n') + '\n-->')
 await mkdir('dist', { recursive: true })
 await writeFile('dist/index.html', html)
+await copyFile('src/card.jpg', 'dist/card.jpg') // the cover of the post on X
 

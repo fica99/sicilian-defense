@@ -157,7 +157,7 @@ nav button:hover { color:white }
 nav button:hover::before { background:#8295b2 }
 dialog { color:white; background:#101e35; border:1px solid var(--line); width:min(92%,480px); padding:32px; border-radius:24px; line-height:1.6; overscroll-behavior:contain }
 dialog::backdrop { background:#010716bb; backdrop-filter:blur(8px) }
-dialog form { float:right; margin:-12px -12px 0 0 }
+#closeHelp { float:right; margin:-12px -12px 0 0 }
 dialog h2 { font-size:24px; padding-right:32px }
 dialog p { color:#d1dbeb }
 
@@ -249,6 +249,55 @@ dialog p { color:#d1dbeb }
   nav button span { display:none }
   #tags { font-size:11px }
   #flat { width:min(54svh,36vw) }
+}
+/* Inside a post on X: a small square. The board is the picture, the words sit above it, one row of controls below. */
+.card {
+  body { overflow:hidden }
+  .shell { height:100svh; min-height:0; padding:clamp(12px,3.4vw,22px); grid-template-rows:minmax(0,1fr) auto }
+  header { position:absolute; z-index:3; top:clamp(6px,2.2vw,14px); right:clamp(6px,2.2vw,14px) }
+  .brand,.meta,.transport .round,#help,#hint,#flip,#reset { display:none }
+  .actions { gap:0 }
+  .actions .round { width:44px; height:44px; border:0; background:none }
+  main { display:grid; grid-template:auto minmax(0,1fr) auto / auto 1fr auto; gap:6px 10px; padding:0; min-height:0 }
+  .lesson,.copy,.visual { display:contents }
+  #story { grid-area:1/1/2/4; z-index:2; text-align:left; pointer-events:none; min-height:calc(1.2*clamp(22px,6.2vw,34px) + 2.8*clamp(14px,3.3vw,17px) + 6px) }
+  h1 { font-size:clamp(22px,6.2vw,34px); line-height:1.2; margin:0 92px 4px 0; width:auto; max-width:none }
+  #text { font-size:clamp(14px,3.3vw,17px); line-height:1.4; max-width:none; margin:0; text-wrap:pretty }
+  #stage { grid-area:2/1/3/4; height:auto; min-height:0; overflow:visible; margin:0 calc(-1*clamp(8px,2.4vw,16px)) }
+  canvas { touch-action:pan-y }
+  #tags { font-size:clamp(12px,2.6vw,14px) }
+  #flat { width:auto; height:calc(100% - 8px) }
+  .transport { grid-area:3/1; margin:0 }
+  #play { height:46px; padding:0 18px; gap:9px; font-size:15px; white-space:nowrap }
+  .choices { grid-area:3/2; margin:0; gap:6px; justify-content:center }
+  .choices button { height:44px; min-width:44px; padding:0 14px; font-size:15px }
+  .viewTools { grid-area:3/3; margin:0 }
+  .tools { border:0; padding:0; background:none }
+  .tools button { width:44px }
+  #info { bottom:4px; font-size:14px; padding:12px 46px 12px 16px }
+  nav { gap:5px; margin-top:6px }
+  nav button { min-height:24px; padding:0 }
+  nav button span { display:none }
+  nav button::before,nav button::after { top:auto; bottom:2px }
+}
+@media (max-width:460px) {
+  .card :is(#minus,#plus) { display:none }
+  .card main:has(.choices:not([hidden])) .viewTools { display:none }
+}
+@media (max-width:340px) {
+  .card {
+    .shell { padding:8px 10px }
+    header { top:0; right:0 }
+    h1 { font-size:19px; margin:0 80px 3px 0; white-space:nowrap }
+    #text { font-size:13px; line-height:1.35 }
+    #story { min-height:60px }
+    main { gap:2px 8px }
+    #play { width:44px; height:44px; padding:0; justify-content:center }
+    #caption { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+    #tags { font-size:11px }
+    .choices button { padding:0 12px; font-size:14px }
+    nav { margin-top:0 }
+  }
 }
 @media (prefers-reduced-motion:reduce) {
   * { transition:none !important }

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 import { AxeBuilder } from '@axe-core/playwright'
-import { duration, frame, positions } from '../src/lesson.js'
+import { duration, frame, positions, setup } from '../src/lesson.js'
 
 assert.ok(duration<=60)
 const html=await readFile('dist/index.html','utf8')
@@ -14,7 +14,9 @@ for (const squares of positions) {
   assert.equal(occupied.length,new Set(occupied).size)
 }
 assert.deepEqual(frame(5),[2,'opening'])
-assert.deepEqual(frame(23),[7,'file'])
+assert.deepEqual(frame(25),[14,'file'])
+assert.equal(setup[positions[14].indexOf('c8')].type,'r') // the arrow on the c-file starts from a rook
+for (const rank of [3,4,5,6,7]) assert.ok(!positions[14].includes('c'+rank))
 assert.equal(positions[7].filter(Boolean).length,30)
 assert.ok(positions[10].includes('a6'))
 assert.ok(positions[11].includes('g6'))
@@ -61,7 +63,8 @@ try {
   await page.keyboard.press('Escape')
   await page.click('#help')
   assert.ok(await page.isVisible('dialog'))
-  await page.keyboard.press('Escape')
+  await page.click('#closeHelp')
+  assert.ok(!await page.isVisible('dialog'))
   await page.click('#audio')
   assert.equal(await page.getAttribute('#audio','aria-pressed'),'false')
   await page.click('#plus')
@@ -101,6 +104,32 @@ try {
   await mobile.click('[data-square=c5]')
   assert.match(await mobile.innerText('h1'),/Correct/)
   console.log('Responsive layouts and WebGL fallback OK')
+  // X opens the page in a square sandboxed frame without forms
+  const frameUrl='http://sicilian.test/?play', rules='allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'
+  for (const size of [270,320,350,516,598]) {
+    const context=await browser.newContext({viewport:{width:size,height:size}}), post=await context.newPage()
+    post.on('pageerror', error=>errors.push(error.message))
+    await context.route('**/*', route=>route.fulfill({contentType:'text/html', body:route.request().url()===frameUrl ? html
+      : `<!doctype html><html lang="en"><title>Post</title><main aria-label="Post"><h1 hidden>Post</h1><iframe title="Lesson" src="${frameUrl}" sandbox="${rules}" style="width:100vw;height:100vh;border:0;position:fixed;inset:0"></iframe></main>`}))
+    await post.goto('http://post.test/')
+    const card=post.frameLocator('iframe')
+    await card.locator('#caption').filter({hasText:'Pause'}).waitFor({timeout:8000}) // starts by itself
+    await card.locator('#play').click()
+    for (let chapter=0; chapter<6; chapter++) {
+      await card.locator('nav button').nth(chapter).click()
+      const gaps=await card.locator('html').evaluate(root=>{
+        const inside=[...root.querySelectorAll('h1,#text,#play,#view,#audio,#full,nav,#quiz button')].filter(item=>item.offsetParent)
+          .map(item=>item.getBoundingClientRect())
+        return [root.scrollWidth-innerWidth, root.scrollHeight-innerHeight, ...inside.flatMap(box=>[-box.left,-box.top,box.right-innerWidth,box.bottom-innerHeight])]
+      })
+      assert.ok(Math.max(...gaps)<=1,JSON.stringify([size,chapter,gaps]))
+    }
+    await card.locator('#quiz button').filter({hasText:'c5'}).click()
+    await card.locator('h1').filter({hasText:'Correct'}).waitFor()
+    if (size===516) await audit(post)
+    await context.close()
+  }
+  console.log('Card inside a post on X OK')
   await page.click('#view')
   const start=Date.now()
   await page.click('#play')

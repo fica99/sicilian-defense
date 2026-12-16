@@ -1,6 +1,7 @@
 import { chapters, duration, plans, answers, frame, info } from './lesson.js'
 import { createBoard } from './board.js'
 
+const card = document.documentElement.classList.contains('card') // opened inside a post on X
 const get = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
 const icons = {
@@ -18,6 +19,7 @@ const icons = {
   plus:'<path d="M4 12h16M12 4v16"/>',minus:'<path d="M4 12h16"/>',
   flip:'<path d="M4 9a8 8 0 0 1 14-3l2 3m0-5v5h-5m5 6a8 8 0 0 1-14 3l-2-3m0 5v-5h5"/>',
   reset:'<path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/>',
+  open:'<path d="M14 4h6v6m0-6-9 9M18 14v6H4V6h6"/>',
   close:'<path d="m6 6 12 12M6 18 18 6"/>'
 }
 function icon(element, name) {
@@ -83,7 +85,7 @@ function refresh() {
     } else if (answer) text=answers[answer] || 'Try again. Which black pawn can control d4?'
   }
   if (lastStory!==title+text) {
-    get('h1').innerHTML=title
+    get('h1').innerHTML=card ? title.replace('<br>',' ') : title
     get('#text').innerHTML=text
     get('#plans').hidden=current!==4
     get('#quiz').hidden=current!==5 || solved
@@ -221,8 +223,20 @@ get('#audio').onclick=event=>{
   click()
 }
 const full=get('#full')
-full.hidden=!document.fullscreenEnabled
+full.hidden=!card && !document.fullscreenEnabled
 full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+if (card) { // inside a post on X: this button opens the whole page, and the lesson starts once the post is on screen
+  icon(full,'open')
+  full.title='Open full page'
+  full.setAttribute('aria-label',full.title)
+  full.onclick=()=>window.open(location.origin+location.pathname,'_blank','noopener')
+  const watch=new IntersectionObserver(([entry])=>{
+    if (!entry.isIntersecting) return
+    watch.disconnect()
+    setTimeout(()=>{ if (time===0 && !playing) toggle() },900)
+  },{threshold:.6})
+  watch.observe(get('#stage'))
+}
 document.onfullscreenchange=()=>{
   const active=!!document.fullscreenElement
   icon(full,active?'exit':'full')
@@ -233,6 +247,7 @@ get('#help').onclick=()=>{
   pause()
   get('dialog').showModal()
 }
+get('#closeHelp').onclick=()=>get('dialog').close()
 document.onvisibilitychange=()=>{ if (document.hidden) pause() }
 document.onkeydown=event=>{
   if (get('dialog').open || event.ctrlKey || event.altKey || event.metaKey) return

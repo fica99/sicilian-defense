@@ -5,6 +5,26 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#080e1b">
   <title>The Sicilian Defense in 56 Seconds</title>
+  <meta name="description" content="An interactive 3D chess lesson. Watch the moves, spin the board, then find the right reply yourself.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fica99.github.io/sicilian-defense/">
+  <meta property="og:title" content="The Sicilian Defense in 56 Seconds">
+  <meta property="og:description" content="An interactive 3D chess lesson. Watch the moves, spin the board, then find the right reply yourself.">
+  <meta property="og:image" content="https://fica99.github.io/sicilian-defense/card.jpg">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="840">
+  <!-- X opens the lesson inside the post: it loads twitter:player in a square frame -->
+  <meta name="twitter:card" content="player">
+  <meta name="twitter:site" content="@ficarolls">
+  <meta name="twitter:creator" content="@ficarolls">
+  <meta name="twitter:title" content="The Sicilian Defense in 56 Seconds">
+  <meta name="twitter:description" content="An interactive 3D chess lesson. Tap and play it right here.">
+  <meta name="twitter:image" content="https://fica99.github.io/sicilian-defense/card.jpg">
+  <meta name="twitter:image:alt" content="Sicilian Defense spelled in painted ceramic tiles above a blue pawn and lemons">
+  <meta name="twitter:player" content="https://fica99.github.io/sicilian-defense/?play">
+  <meta name="twitter:player:width" content="800">
+  <meta name="twitter:player:height" content="800">
+  <script>if (self !== top || location.search === '?play') document.documentElement.className = 'card'</script>
   <style>/* styles */</style>
 </head>
 <body>
@@ -72,7 +92,7 @@
     <nav aria-label="Lesson chapters"></nav>
   </div>
   <dialog aria-labelledby="helpTitle">
-    <form method="dialog"><button class="round" aria-label="Close" data-icon="close"></button></form>
+    <button class="round" id="closeHelp" aria-label="Close" data-icon="close"></button>
     <h2 id="helpTitle">How to Explore</h2>
     <p>Select <b>Start Lesson</b> to watch the moves in 56 seconds. Select a chapter to jump to it.</p>
     <p>Drag to rotate the board. Scroll or pinch to zoom. Select a piece to pause and learn what it does.</p>

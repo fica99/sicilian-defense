@@ -1,6 +1,8 @@
 # The Sicilian Defense in 56 Seconds
 
-Open [dist/index.html](dist/index.html) in a browser and select **Start Lesson**. The file includes all fonts, models, and scripts, so it works offline. If WebGL 2 is unavailable, the board switches to 2D.
+**[Play it online](https://fica99.github.io/sicilian-defense/)**
+
+To play it offline, open [dist/index.html](dist/index.html) in a browser and select **Start Lesson**. The file includes all fonts, models, and scripts. If WebGL 2 is unavailable, the board switches to 2D.
 
 - Drag the board to rotate it. Pinch, scroll, or use the zoom buttons to change the view.
 - Select a piece to pause the lesson and see what it does. Select **Resume** to keep watching.
@@ -22,5 +24,7 @@ npm test
 - `src/index.html`, `src/style.css`, `src/app.js`: interface, timing, and controls.
 - `src/lesson.js`: lesson text and chess positions.
 - `src/models.js`, `src/board.js`: pieces, board, and camera.
+- `src/card.jpg`: the cover that X shows for the link. The `twitter:player` tags in `src/index.html` let X open the lesson in a square frame inside a post; `.card` in `src/style.css` is the layout for that frame.
 - `tools/build.mjs`: standalone HTML build.
+- `.github/workflows/pages.yml`: publishes the site after each push to `main`.
 - `tools/check.mjs`: interface, accessibility, offline playback, and timing checks.

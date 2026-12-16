@@ -8,7 +8,7 @@ export const chapters = [
     text: 'Your <strong>c5</strong> pawn attacks <strong>d4</strong> diagonally. If White pushes a pawn there, you can take it.' },
   { start: 16, label: 'Trade', title: 'Open<br>Sicilian',
     text: 'White plays <b>d4</b>. Take with your <strong>c5</strong> pawn. White’s knight takes back.',
-    after: 'Your c-pawn is gone. A rook on the <strong>c-file</strong> can now attack <b>c2</b>.' },
+    after: 'Your c-pawn is gone. Later, your bishop and knight move out. Then a rook goes to <strong>c8</strong> and attacks <b>c2</b>.' },
   { start: 27, label: 'Risk', title: 'Don’t Lose<br>Time',
     text: 'White has a head start and can attack quickly. Bring your knight to <strong>f6</strong> to attack <b>e4</b>.' },
   { start: 35, label: 'Variations', title: 'Two Plans' },
@@ -24,6 +24,8 @@ export const answers = {
   c6: 'That’s the Caro-Kann Defense. Try moving the same pawn two squares instead.',
   c5: 'Your pawn on c5 controls d4. That’s the key idea of the Sicilian Defense.'
 }
+// What Black can do later with the c-file. White passes ('--').
+const later = ['Be6', '--', 'Nd7', '--', 'Rc8']
 const line = ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3']
 const chess = new Chess()
 export const setup = chess.board().flat().filter(Boolean)
@@ -32,6 +34,7 @@ function position(moves) {
   const squares = setup.map(piece => piece.square)
   for (const san of moves) {
     const { from, to } = chess.move(san)
+    if (san === '--') continue
     const victim = squares.indexOf(to)
     if (victim !== -1) squares[victim] = null
     squares[squares.indexOf(from)] = to
@@ -40,6 +43,7 @@ function position(moves) {
 }
 export const positions = line.map((move, index) => position(line.slice(0, index)))
 positions.push(position(line), position([...line, 'a6']), position([...line, 'g6']))
+for (const count of [1, 3, 5]) positions.push(position([...line.slice(0, 7), ...later.slice(0, count)]))
 
 export function frame(time, plan, answer) {
   if (time === 0) return [2, 'opening']
@@ -51,7 +55,10 @@ export function frame(time, plan, answer) {
   if (time < 18.4) return [4, 'd6']
   if (time < 20) return [5, 'capture']
   if (time < 21.4) return [6, 'd4']
-  if (time < 27) return [7, 'file']
+  if (time < 22.6) return [7, 'd4']
+  if (time < 23.5) return [12, 'e6']
+  if (time < 24.4) return [13, 'd7']
+  if (time < 27) return [14, 'file']
   if (time < 29.8) return [7, 'd4']
   if (time < 35) return [8, 'attack']
   if (time < 49) {
@@ -80,6 +87,7 @@ export function info(square, index) {
     e2e4: 'Takes space in the center and opens paths for White’s bishop and queen.',
     g8f6: 'Attacks e4. White can defend the pawn by moving the b1 knight to c3.',
     g1d4: 'Recaptured on d4 and now occupies the center.',
+    a8c8: 'The c-file has no black pawn, so this rook attacks c2.',
     g7g6: plans[1], a7a6: plans[0]
   }
   return [names[piece.type] + ' ' + square, special[key] || tips[piece.type]]
