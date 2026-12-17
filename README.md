@@ -1,6 +1,6 @@
 # The Sicilian Defense in 56 Seconds
 
-**[Play it online](https://fica99.github.io/sicilian-defense/)**
+**[Play it online](https://ficarolls.github.io/sicilian-defense/)**
 
 To play it offline, open [dist/index.html](dist/index.html) in a browser and select **Start Lesson**. The file includes all fonts, models, and scripts. If WebGL 2 is unavailable, the board switches to 2D.
 
